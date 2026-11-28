@@ -1,15 +1,16 @@
 "use client";
 
 import { ArrowRight, ChevronRight, FlaskConical, Plus, RotateCcw, Trash2, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { isTestEnvironment } from "../../lib/environment";
 import { getSupabaseClient } from "../../lib/supabase";
-import { AdminFrame } from "../admin-app";
+import { AdminFrame } from "./admin-frame";
 import { formatDateRange, formatMoney, getDayCount, getRegistrationLine } from "../_lib/format";
 import { getLifecycle, isHistorical } from "../_lib/lifecycle";
 import { getAccessToken, loadSportBySlug, loadTournamentSummaries } from "../_lib/queries";
-import { isSportSelectable } from "../_lib/sports";
+import { getSportImage, isSportSelectable } from "../_lib/sports";
 import { testRunPresets, type TestRunPresetKey } from "../_lib/test-run-presets";
 import type { SportSummary, TournamentSummary } from "../_lib/types";
 import { EmptyState, Notice, primaryButton, ProgressBar, secondaryButton, SectionHeading, StageDots, StatusPill, TestBadge } from "./ui";
@@ -25,6 +26,7 @@ export function SportDashboardScreen({ slug }: { slug: string }) {
   const [testPanelOpen, setTestPanelOpen] = useState(false);
   const [busyId, setBusyId] = useState("");
   const testEnvironment = isTestEnvironment();
+  const sportImage = getSportImage(slug);
 
   const load = useCallback(async () => {
     const supabase = getSupabaseClient();
@@ -129,24 +131,39 @@ export function SportDashboardScreen({ slug }: { slug: string }) {
 
   return (
     <AdminFrame active="tournaments">
-      <header className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-        <div className="grid gap-1">
-          <nav className="flex items-center gap-1 text-[12px] text-text-secondary" aria-label="Breadcrumb">
-            <Link className="hover:text-text-primary" href="/admin">Sports</Link>
-            <ChevronRight size={13} aria-hidden="true" />
-            <span className="font-semibold text-text-primary">{sport?.name || "…"}</span>
-          </nav>
-          <h1 className="text-h1 text-text-primary md:text-[30px]">{sport?.name || "Loading"} tournaments</h1>
-        </div>
-        <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
-          <Link className={primaryButton} href={`/admin/sports/${slug}/new`}><Plus size={16} /> New tournament</Link>
-          {testEnvironment ? (
-            <button className={secondaryButton} type="button" onClick={() => setTestPanelOpen((open) => !open)} aria-expanded={testPanelOpen}>
-              <FlaskConical size={16} /> Start a test run
-            </button>
-          ) : (
-            <p className="self-center text-[12px] text-text-muted sm:max-w-[200px]">Test runs are available on the test site only.</p>
-          )}
+      <header className="relative isolate overflow-hidden rounded-hero bg-brand-deep text-white shadow-card">
+        {sportImage && (
+          <Image alt="" className="-z-10 object-cover" fill priority sizes="(min-width: 1024px) 1200px, 100vw" src={sportImage.src} style={{ objectPosition: sportImage.position }} />
+        )}
+        <span
+          className="absolute inset-0 -z-10"
+          style={{ background: "linear-gradient(100deg, rgba(var(--brand-deep-rgb), 0.95) 0%, rgba(var(--brand-deep-rgb), 0.82) 50%, rgba(var(--brand-deep-rgb), 0.45) 100%)" }}
+          aria-hidden="true"
+        />
+        <div className="grid gap-4 p-4 sm:p-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:p-6">
+          <div className="grid gap-1.5">
+            <nav className="flex items-center gap-1 text-[12px] text-white/70" aria-label="Breadcrumb">
+              <Link className="hover:text-white" href="/admin">Sports</Link>
+              <ChevronRight size={13} aria-hidden="true" />
+              <span className="font-semibold text-white">{sport?.name || "…"}</span>
+            </nav>
+            <h1 className="text-[26px] font-bold leading-tight tracking-[-0.03em] text-white lg:text-[32px]">{sport?.name || "Loading"} tournaments</h1>
+            <p className="text-[13px] text-white/75">
+              {tournaments ? `${active.length} active or upcoming · ${history.length} in history` : "Loading tournaments…"}
+            </p>
+          </div>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 lg:flex">
+            <Link className="tap-card !w-auto inline-flex min-h-11 min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-[14px] bg-[var(--accent)] px-4 text-[14px] font-bold text-[var(--accent-on)]" href={`/admin/sports/${slug}/new`}>
+              <Plus size={16} /> New tournament
+            </Link>
+            {testEnvironment ? (
+              <button className="tap-card !w-auto inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[14px] border-hairline border-white/25 bg-white/10 px-3.5 text-[14px] font-semibold text-white backdrop-blur" type="button" onClick={() => setTestPanelOpen((open) => !open)} aria-expanded={testPanelOpen}>
+                <FlaskConical size={16} /> Test run
+              </button>
+            ) : (
+              <p className="self-center text-[12px] leading-snug text-white/60 lg:max-w-[180px]">Test runs are available on the test site only.</p>
+            )}
+          </div>
         </div>
       </header>
 
@@ -157,7 +174,7 @@ export function SportDashboardScreen({ slug }: { slug: string }) {
       {feedback && <Notice tone={feedback.tone}>{feedback.text}</Notice>}
       {loadError && <Notice tone="error">{loadError}</Notice>}
 
-      <section className="grid gap-3" aria-labelledby="active-heading">
+      <section className="grid grid-cols-[minmax(0,1fr)] gap-3" aria-labelledby="active-heading">
         <div id="active-heading">
           <SectionHeading title="Active and upcoming" detail={tournaments ? `${active.length} ${active.length === 1 ? "tournament" : "tournaments"}` : "Loading…"} />
         </div>
@@ -172,7 +189,7 @@ export function SportDashboardScreen({ slug }: { slug: string }) {
             action={<Link className={primaryButton} href={`/admin/sports/${slug}/new`}><Plus size={16} /> New tournament</Link>}
           />
         ) : (
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-2">
             {active.map((tournament) => (
               <ActiveTournamentCard
                 busy={busyId === tournament.id}
@@ -280,15 +297,15 @@ function ActiveTournamentCard({ tournament, busy, onResetTestRun, onDeleteTestRu
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Link className={`${primaryButton} flex-1 sm:flex-none`} href={`/admin/tournaments/${tournament.id}`}>Manage <ArrowRight size={15} /></Link>
+        <Link className={`${primaryButton} basis-full sm:basis-auto sm:flex-1`} href={`/admin/tournaments/${tournament.id}`}>Manage <ArrowRight size={15} /></Link>
         {tournament.isSimulation && (
           <>
-            <button className={secondaryButton} type="button" disabled={busy} onClick={() => onResetTestRun(tournament)}><RotateCcw size={15} /> Reset</button>
-            <button className={secondaryButton} type="button" disabled={busy} onClick={() => onDeleteTestRun(tournament)} aria-label={`Delete test run ${tournament.name}`}><Trash2 size={15} /> Delete</button>
+            <button className={`${secondaryButton} flex-1 sm:flex-none`} type="button" disabled={busy} onClick={() => onResetTestRun(tournament)}><RotateCcw size={15} /> Reset</button>
+            <button className={`${secondaryButton} flex-1 sm:flex-none`} type="button" disabled={busy} onClick={() => onDeleteTestRun(tournament)} aria-label={`Delete test run ${tournament.name}`}><Trash2 size={15} /> Delete</button>
           </>
         )}
         {canDeleteDraft && (
-          <button className={secondaryButton} type="button" disabled={busy} onClick={() => onDeleteDraft(tournament)} aria-label={`Delete draft ${tournament.name}`}><Trash2 size={15} /> Delete draft</button>
+          <button className={`${secondaryButton} flex-1 sm:flex-none`} type="button" disabled={busy} onClick={() => onDeleteDraft(tournament)} aria-label={`Delete draft ${tournament.name}`}><Trash2 size={15} /> Delete draft</button>
         )}
       </div>
     </article>
@@ -320,23 +337,23 @@ function TournamentHistory({ tournaments, loading }: { tournaments: TournamentSu
     .sort((left, right) => (right.startsOn || "").localeCompare(left.startsOn || ""));
 
   return (
-    <section className="grid gap-3" aria-labelledby="history-heading">
+    <section className="grid grid-cols-[minmax(0,1fr)] gap-3" aria-labelledby="history-heading">
       <div id="history-heading">
         <SectionHeading
           title="Tournament history"
           detail="Completed events stay here as a record. Creating a new tournament never changes them."
           action={(
-            <div className="grid grid-cols-2 gap-2">
-              <label className="grid gap-1 text-[11px] font-semibold text-text-secondary">
+            <div className="grid grid-cols-2 gap-2 sm:w-[300px]">
+              <label className="grid min-w-0 gap-1 text-[11px] font-semibold text-text-secondary">
                 Year
-                <select className="min-h-10 rounded-[12px] border-hairline border-line bg-white px-2.5 text-[14px] text-text-primary" value={year} onChange={(event) => setYear(event.target.value)}>
+                <select className="min-h-10 w-full min-w-0 rounded-[12px] border-hairline border-line bg-white px-2.5 text-[14px] text-text-primary" value={year} onChange={(event) => setYear(event.target.value)}>
                   <option value="all">All years</option>
                   {years.map((value) => <option key={value} value={String(value)}>{value}</option>)}
                 </select>
               </label>
               <label className="grid gap-1 text-[11px] font-semibold text-text-secondary">
                 Status
-                <select className="min-h-10 rounded-[12px] border-hairline border-line bg-white px-2.5 text-[14px] text-text-primary" value={status} onChange={(event) => setStatus(event.target.value as HistoryStatusFilter)}>
+                <select className="min-h-10 w-full min-w-0 rounded-[12px] border-hairline border-line bg-white px-2.5 text-[14px] text-text-primary" value={status} onChange={(event) => setStatus(event.target.value as HistoryStatusFilter)}>
                   <option value="all">All</option>
                   <option value="completed">Completed</option>
                   <option value="archived">Archived</option>

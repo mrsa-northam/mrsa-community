@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { getSupabaseClient } from "../../lib/supabase";
-import { AdminFrame } from "../admin-app";
+import { AdminFrame } from "./admin-frame";
 import { formatDate, formatDateRange, formatMoney } from "../_lib/format";
 import { loadSportBySlug } from "../_lib/queries";
 import { getSportModule, isSportSelectable } from "../_lib/sports";
@@ -212,7 +212,7 @@ export function TournamentCreateScreen({ slug }: { slug: string }) {
   const isLastStep = step === steps.length - 1;
 
   return (
-    <AdminFrame active="tournaments">
+    <AdminFrame active="tournaments" focus>
       <header className="grid gap-1">
         <nav className="flex flex-wrap items-center gap-1 text-[12px] text-text-secondary" aria-label="Breadcrumb">
           <Link className="hover:text-text-primary" href="/admin">Sports</Link>
@@ -221,15 +221,16 @@ export function TournamentCreateScreen({ slug }: { slug: string }) {
           <ChevronRight size={13} aria-hidden="true" />
           <span className="font-semibold text-text-primary">New tournament</span>
         </nav>
-        <h1 className="text-h1 text-text-primary md:text-[30px]">New tournament</h1>
+        <h1 className="text-h1 text-text-primary lg:text-[30px]">New tournament</h1>
         <p className="text-[14px] text-text-secondary">Saved as a draft. Nothing is visible to players until you open registration.</p>
       </header>
 
-      <ol className="flex gap-1.5 overflow-x-auto pb-1" aria-label="Setup steps">
+      <div className="grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-6">
+      <ol className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 lg:sticky lg:top-[calc(var(--env-banner-height,0px)+24px)] lg:grid lg:gap-1 lg:overflow-visible" aria-label="Setup steps">
         {steps.map((item, index) => (
           <li key={item.key}>
             <button
-              className={`inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border-hairline px-3 text-[12px] font-semibold ${index === step ? "border-brand-primary bg-[var(--brand-primary-tint)] text-brand-primary-text" : index < step ? "border-line bg-card text-text-primary" : "border-line bg-page text-text-muted"}`}
+              className={`inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full border-hairline px-3 text-[12px] font-semibold lg:min-h-11 lg:w-full lg:rounded-[12px] lg:px-3.5 lg:text-[14px] ${index === step ? "border-brand-primary bg-[var(--brand-primary-tint)] text-brand-primary-text" : index < step ? "border-line bg-card text-text-primary" : "border-line bg-page text-text-muted"}`}
               type="button"
               disabled={index > step}
               onClick={() => { setError(""); setStep(index); }}
@@ -364,8 +365,9 @@ export function TournamentCreateScreen({ slug }: { slug: string }) {
 
         {error && <Notice tone="error">{error}</Notice>}
       </section>
+      </div>
 
-      <div className="sticky bottom-0 z-10 -mx-4 grid grid-cols-2 gap-2 border-t-hairline border-line bg-page/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:flex md:justify-end md:border-0 md:bg-transparent md:p-0">
+      <div className="sticky bottom-0 z-10 -mx-4 grid grid-cols-2 gap-2 border-t-hairline border-line bg-page/95 px-4 pt-3 backdrop-blur sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:ml-[244px] lg:flex lg:justify-end lg:border-0 lg:bg-transparent lg:p-0" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
         {step === 0 ? (
           <Link className={secondaryButton} href={`/admin/sports/${slug}`}>Cancel</Link>
         ) : (

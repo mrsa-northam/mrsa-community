@@ -24,6 +24,19 @@ export function isSportSelectable(slug: string, isEnabledInDatabase: boolean) {
   return isEnabledInDatabase && Boolean(getSportModule(slug));
 }
 
+// Background photos for sport cards and banners (public/images/sports).
+// `position` keeps the interesting part of each photo in frame when cropped.
+const sportImages: Record<string, { src: string; position: string }> = {
+  tennis: { src: "/images/sports/tennis.webp", position: "50% 45%" },
+  pickleball: { src: "/images/sports/pickleball.webp", position: "45% 50%" },
+  "table-tennis": { src: "/images/sports/table-tennis.webp", position: "35% 50%" },
+  badminton: { src: "/images/sports/badminton.webp", position: "50% 30%" }
+};
+
+export function getSportImage(slug: string) {
+  return sportImages[slug] || null;
+}
+
 // Fallback used only if the sports table has not been migrated yet.
 export const fallbackSports = [
   { slug: "tennis", name: "Tennis", description: "Team and individual tennis tournaments.", isEnabled: true, sortOrder: 10 },

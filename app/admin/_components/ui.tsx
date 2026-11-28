@@ -70,7 +70,7 @@ export function SectionHeading({ title, detail, action }: { title: string; detai
         <h2 className="text-h2 text-text-primary">{title}</h2>
         {detail && <p className="text-[13px] text-text-secondary">{detail}</p>}
       </div>
-      {action}
+      {action && <div className="w-full min-w-0 sm:w-auto">{action}</div>}
     </div>
   );
 }
@@ -137,6 +137,6 @@ export function SportGlyph({ slug, className = "h-7 w-7" }: { slug: string; clas
   }
 }
 
-export const primaryButton = "tap-card inline-flex min-h-11 items-center justify-center gap-2 rounded-[14px] bg-brand-deep px-5 text-[14px] font-semibold text-white disabled:opacity-60";
-export const secondaryButton = "tap-card inline-flex min-h-11 items-center justify-center gap-2 rounded-[14px] border-hairline border-line-strong bg-card px-5 text-[14px] font-semibold text-text-primary disabled:opacity-60";
+export const primaryButton = "tap-card !w-auto inline-flex whitespace-nowrap min-h-11 items-center justify-center gap-2 rounded-[14px] bg-brand-deep px-5 text-[14px] font-semibold text-white disabled:opacity-60";
+export const secondaryButton = "tap-card !w-auto inline-flex whitespace-nowrap min-h-11 items-center justify-center gap-2 rounded-[14px] border-hairline border-line-strong bg-card px-5 text-[14px] font-semibold text-text-primary disabled:opacity-60";
 export const inputClass = "min-h-11 w-full rounded-[14px] border-hairline border-line bg-white px-3 text-[16px] text-text-primary outline-none transition placeholder:text-text-muted focus:border-brand focus:ring-2 focus:ring-brand-light";
