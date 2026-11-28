@@ -2,17 +2,18 @@
 
 These migrations make the project full-stack ready while keeping the schema flexible for future sports.
 
+> **Environments:** local development and Vercel Preview use the test project
+> (`mrsa-app-test-env`); production uses `mrsa-production`. See
+> [environments.md](environments.md) before running any command against a remote project.
+
 ## Migrations
 
-Run these in order:
+All files in `supabase/migrations/` are applied in order by the Supabase CLI. Do not paste
+migrations into the SQL Editor — that skips the migration history.
 
-1. `supabase/migrations/202604280001_initial_schema.sql`
-2. `supabase/migrations/202604280002_seed_historical_tennis_data.sql`
-3. `supabase/migrations/202604280003_profile_photo_storage.sql`
-
-## Supabase SQL Editor
-
-Open Supabase Dashboard → SQL Editor, then paste and run each migration file in order.
+- **Test project:** `npx supabase db push --remote=yyfuscprqhttdythzsic`
+- **Production:** applied automatically by the Supabase GitHub integration when a pull request
+  is merged to `main`. Do not push to production from a laptop.
 
 ## Supabase CLI
 
@@ -20,16 +21,8 @@ From the project root:
 
 ```bash
 npx supabase login
-npx supabase link --project-ref YOUR_PROJECT_REF
-npx supabase db push
-```
-
-If the CLI asks for local config first:
-
-```bash
-npx supabase init
-npx supabase link --project-ref YOUR_PROJECT_REF
-npx supabase db push
+npx supabase link --project-ref yyfuscprqhttdythzsic   # link the TEST project by default
+npx supabase migration list --remote
 ```
 
 ## Make Yourself Admin

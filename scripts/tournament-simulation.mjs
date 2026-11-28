@@ -22,6 +22,13 @@ if (!supabaseUrl || !serviceRoleKey) {
   throw new Error("NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required.");
 }
 
+// Simulations write synthetic data, so they may only run against the test
+// project (mrsa-app-test-env). Keep in sync with app/lib/environment.ts.
+const TEST_PROJECT_REF = "yyfuscprqhttdythzsic";
+if (new URL(supabaseUrl).hostname !== `${TEST_PROJECT_REF}.supabase.co`) {
+  throw new Error(`Refusing to run: simulations only run against the test project (${TEST_PROJECT_REF}). NEXT_PUBLIC_SUPABASE_URL points somewhere else.`);
+}
+
 const supabase = createClient(supabaseUrl, serviceRoleKey, {
   auth: { persistSession: false, autoRefreshToken: false }
 });
