@@ -1,10 +1,11 @@
 import Stripe from "stripe";
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdminClient, getSupabaseServerClient } from "../../../lib/supabase-server";
+import { getSafeStripeSecretKey } from "../../../lib/environment";
 
 export const runtime = "nodejs";
 
-const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
+const stripeSecretKey = getSafeStripeSecretKey();
 const stripe = stripeSecretKey ? new Stripe(stripeSecretKey) : null;
 
 export async function GET(request: NextRequest) {
