@@ -1,5 +1,6 @@
-import { AdminTournamentsScreen } from "../admin-app";
+import { redirect } from "next/navigation";
 
+// The tournament list now lives on the sport dashboard.
 export default function AdminTournamentsPage() {
-  return <AdminTournamentsScreen />;
+  redirect("/admin/sports/tennis");
 }

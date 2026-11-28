@@ -1,5 +1,5 @@
-import { AdminOverviewScreen } from "./admin-app";
+import { SportSelectScreen } from "./_components/sport-select-screen";
 
 export default function AdminPage() {
-  return <AdminOverviewScreen />;
+  return <SportSelectScreen />;
 }
